@@ -1,21 +1,34 @@
-import { mistakesTest, sectionTests, type TestResult } from '../tests'
+import {
+  mistakesTest,
+  plural,
+  type Progress,
+  type Subject,
+  type TestResult,
+} from '../tests'
 
 type Props = {
+  subject: Subject
   results: Record<string, TestResult>
-  onStart: (testId: string, mistakes?: boolean) => void
+  progress: Record<string, Progress>
+  onStart: (testId: string, mistakes?: boolean, fresh?: boolean) => void
+  onBack: () => void
 }
 
-function Home({ results, onStart }: Props) {
+function Home({ subject, results, progress, onStart, onBack }: Props) {
+  const showSectionTitles = subject.sections.length > 1
   return (
     <main className="page">
+      <button className="link-button" onClick={onBack}>
+        ← Усі предмети
+      </button>
       <header className="page-header">
-        <h1>Тести з біології спеціально для Софійки</h1>
+        <h1>{subject.heading}</h1>
         <p className="muted">Оберіть тест, щоб почати</p>
       </header>
 
-      {sectionTests.map((section) => (
+      {subject.sections.map((section) => (
         <section key={section.id} className="section">
-          <h2 className="section-title">{section.title}</h2>
+          {showSectionTitles && <h2 className="section-title">{section.title}</h2>}
           <ul className="test-list">
             {section.tests.map((test) => {
               const result = results[test.id]
@@ -23,6 +36,8 @@ function Home({ results, onStart }: Props) {
                 ? Math.round((result.correct / result.total) * 100)
                 : null
               const mistakes = mistakesTest(test, result)
+              const saved = progress[test.id]
+              const savedAt = saved && `${saved.index + 1} з ${saved.questions.length}`
               return (
                 <li key={test.id}>
                   <button className="test-card" onClick={() => onStart(test.id)}>
@@ -44,13 +59,27 @@ function Home({ results, onStart }: Props) {
                       </span>
                     </div>
                   </button>
+                  {saved && !saved.mistakes && (
+                    <div className="resume-row">
+                      <button className="resume-link" onClick={() => onStart(test.id)}>
+                        ▶ Продовжити · питання {savedAt}
+                      </button>
+                      <button
+                        className="link-button small"
+                        onClick={() => onStart(test.id, false, true)}
+                      >
+                        Почати заново
+                      </button>
+                    </div>
+                  )}
                   {mistakes && (
                     <button
                       className="mistakes-link"
                       onClick={() => onStart(test.id, true)}
                     >
-                      ↳ Перепройти неправильні · {mistakes.questions.length}{' '}
-                      {questionsWord(mistakes.questions.length)}
+                      {saved?.mistakes
+                        ? `↳ Продовжити неправильні · питання ${savedAt}`
+                        : `↳ Перепройти неправильні · ${mistakes.questions.length} ${plural(mistakes.questions.length, 'питання', 'питань')}`}
                     </button>
                   )}
                 </li>
@@ -61,12 +90,6 @@ function Home({ results, onStart }: Props) {
       ))}
     </main>
   )
-}
-
-function questionsWord(n: number) {
-  const last = n % 10
-  const teen = n % 100 >= 11 && n % 100 <= 14
-  return !teen && last >= 1 && last <= 4 ? 'питання' : 'питань'
 }
 
 function level(percent: number | null) {

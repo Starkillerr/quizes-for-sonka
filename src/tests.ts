@@ -1,4 +1,5 @@
-import { sections, type Question } from './data/questions'
+import { sections, type Question, type Section } from './data/questions'
+import { sprotyvQuestions } from './data/questions-spr'
 
 export type Test = {
   id: string
@@ -14,7 +15,7 @@ export type SectionTests = { id: string; title: string; tests: Test[] }
 const TEST_SIZE = 50
 
 // Тести йдуть за номерами з файлу: 1–50, 51–100, ... (останній — до кінця розділу)
-export const sectionTests: SectionTests[] = sections.map((section) => {
+const toSectionTests = (section: Section): SectionTests => {
   const lastNumber = Math.max(...section.questions.map((q) => q.n))
   const tests = Array.from(
     { length: Math.ceil(lastNumber / TEST_SIZE) },
@@ -32,11 +33,103 @@ export const sectionTests: SectionTests[] = sections.map((section) => {
     },
   ).filter((test) => test.questions.length > 0)
   return { id: section.id, title: section.title, tests }
-})
+}
+
+export type Subject = {
+  id: string
+  title: string
+  heading: string
+  // У джерелі правильна відповідь завжди перша — перемішуємо варіанти
+  shuffleOptions: boolean
+  sections: SectionTests[]
+}
+
+export const subjects: Subject[] = [
+  {
+    id: 'biology',
+    title: 'Біологія',
+    heading: 'Тести з біології спеціально для Софійки',
+    shuffleOptions: false,
+    sections: sections.map(toSectionTests),
+  },
+  {
+    id: 'sprotyv',
+    title: 'Спротив',
+    heading: 'Тести зі спротиву спеціально для Софійки',
+    shuffleOptions: true,
+    sections: [
+      toSectionTests({ id: 'sprotyv', title: 'Спротив', questions: sprotyvQuestions }),
+    ],
+  },
+]
+
+export const subjectsById: Record<string, Subject> = Object.fromEntries(
+  subjects.map((s) => [s.id, s]),
+)
+
+const allTests = subjects.flatMap((subject) =>
+  subject.sections.flatMap((section) =>
+    section.tests.map((test) => ({ test, subject })),
+  ),
+)
 
 export const testsById: Record<string, Test> = Object.fromEntries(
-  sectionTests.flatMap((s) => s.tests).map((t) => [t.id, t]),
+  allTests.map(({ test }) => [test.id, test]),
 )
+
+export const subjectOfTest: Record<string, Subject> = Object.fromEntries(
+  allTests.map(({ test, subject }) => [test.id, subject]),
+)
+
+// Незавершене проходження, щоб після виходу продовжити з того ж питання.
+// questions зберігаємо цілими — разом із перемішаними варіантами.
+export type Progress = {
+  mistakes: boolean
+  questions: Question[]
+  answers: number[]
+  index: number
+}
+
+const PROGRESS_KEY = 'bio-quiz-progress'
+
+export function loadProgress(): Record<string, Progress> {
+  try {
+    return JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? '{}')
+  } catch {
+    return {}
+  }
+}
+
+export function saveProgress(testId: string, progress: Progress | null) {
+  const all = loadProgress()
+  if (progress) all[testId] = progress
+  else delete all[testId]
+  try {
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(all))
+  } catch {
+    // localStorage недоступний — прогрес просто не збережеться
+  }
+}
+
+// 1–4 (крім 11–14) → few, решта → many; для «питання/питань», «тести/тестів»
+export function plural(n: number, few: string, many: string) {
+  const last = n % 10
+  const teen = n % 100 >= 11 && n % 100 <= 14
+  return !teen && last >= 1 && last <= 4 ? few : many
+}
+
+export function shuffleOptions(question: Question): Question {
+  const order = question.options.map((_, i) => i)
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[order[i], order[j]] = [order[j], order[i]]
+  }
+  return {
+    ...question,
+    options: order.map((i) => question.options[i]),
+    correct: order.indexOf(question.correct),
+  }
+}
 
 // wrong — номери питань, на які ще не відповіли правильно
 export type TestResult = { correct: number; total: number; wrong?: number[] }

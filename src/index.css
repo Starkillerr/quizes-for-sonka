@@ -397,3 +397,29 @@ h2 {
 .mistakes-link:hover {
   border-color: var(--bad);
 }
+
+.resume-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 6px 0 0 18px;
+}
+
+.resume-link {
+  padding: 6px 12px;
+  background: var(--track);
+  color: var(--accent);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.resume-link:hover {
+  border-color: var(--accent);
+}
+
+.link-button.small {
+  font-size: 14px;
+  color: var(--muted);
+}

@@ -4,13 +4,24 @@ import type { Test } from '../tests'
 type Props = {
   test: Test
   mistakes: boolean
+  initialIndex: number
+  initialAnswers: number[]
+  onProgress: (answers: number[], index: number) => void
   onExit: () => void
   onFinish: (answers: number[]) => void
 }
 
-function Quiz({ test, mistakes, onExit, onFinish }: Props) {
-  const [index, setIndex] = useState(0)
-  const [answers, setAnswers] = useState<number[]>([])
+function Quiz({
+  test,
+  mistakes,
+  initialIndex,
+  initialAnswers,
+  onProgress,
+  onExit,
+  onFinish,
+}: Props) {
+  const [index, setIndex] = useState(initialIndex)
+  const [answers, setAnswers] = useState<number[]>(initialAnswers)
 
   const question = test.questions[index]
   const selected = answers[index]
@@ -22,11 +33,16 @@ function Quiz({ test, mistakes, onExit, onFinish }: Props) {
     const next = [...answers]
     next[index] = option
     setAnswers(next)
+    onProgress(next, index)
   }
 
   const goNext = () => {
-    if (isLast) onFinish(answers)
-    else setIndex(index + 1)
+    if (isLast) {
+      onFinish(answers)
+    } else {
+      setIndex(index + 1)
+      onProgress(answers, index + 1)
+    }
   }
 
   return (
