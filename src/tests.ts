@@ -118,12 +118,17 @@ export function plural(n: number, few: string, many: string) {
   return !teen && last >= 1 && last <= 4 ? few : many
 }
 
-export function shuffleOptions(question: Question): Question {
-  const order = question.options.map((_, i) => i)
-  for (let i = order.length - 1; i > 0; i--) {
+export function shuffle<T>(items: T[]): T[] {
+  const result = [...items]
+  for (let i = result.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1))
-    ;[order[i], order[j]] = [order[j], order[i]]
+    ;[result[i], result[j]] = [result[j], result[i]]
   }
+  return result
+}
+
+export function shuffleOptions(question: Question): Question {
+  const order = shuffle(question.options.map((_, i) => i))
   return {
     ...question,
     options: order.map((i) => question.options[i]),

@@ -9,6 +9,7 @@ import {
   mistakesTest,
   saveProgress,
   saveResult,
+  shuffle,
   shuffleOptions,
   subjectOfTest,
   subjectsById,
@@ -46,9 +47,12 @@ function App() {
     const test = testsById[testId]
     const run = mistakes ? mistakesTest(test, results[testId]) : test
     if (!run) return
-    const questions = subjectOfTest[testId].shuffleOptions
-      ? run.questions.map(shuffleOptions)
-      : run.questions
+    // Порядок питань — випадковий щоразу; варіанти — лише якщо так задано для предмета
+    const questions = shuffle(
+      subjectOfTest[testId].shuffleOptions
+        ? run.questions.map(shuffleOptions)
+        : run.questions,
+    )
     updateProgress(testId, null)
     setView({ name: 'quiz', testId, mistakes, questions, answers: [], index: 0 })
   }
