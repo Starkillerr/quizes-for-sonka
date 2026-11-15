@@ -42,7 +42,7 @@ function Home({ subject, results, progress, onStart, onBack }: Props) {
                 <li key={test.id}>
                   <button className="test-card" onClick={() => onStart(test.id)}>
                     <div className="test-card-top">
-                      <span className="test-title">Тест {test.number}</span>
+                      <span className="test-title">{test.title}</span>
                       <span className="muted">
                         Питання {test.from}–{test.to} · {test.questions.length} шт.
                       </span>

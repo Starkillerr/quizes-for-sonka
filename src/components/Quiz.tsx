@@ -52,7 +52,7 @@ function Quiz({
           ← На головну
         </button>
         <span className="muted">
-          {test.sectionTitle} · Тест {test.number}
+          {test.sectionTitle} · {test.title}
           {mistakes && ' · помилки'} · {index + 1} / {test.questions.length}
         </span>
       </div>

@@ -4,7 +4,7 @@ import { sprotyvQuestions } from './data/questions-spr'
 export type Test = {
   id: string
   sectionTitle: string
-  number: number
+  title: string
   from: number
   to: number
   questions: Question[]
@@ -14,8 +14,9 @@ export type SectionTests = { id: string; title: string; tests: Test[] }
 
 const TEST_SIZE = 50
 
-// Тести йдуть за номерами з файлу: 1–50, 51–100, ... (останній — до кінця розділу)
-const toSectionTests = (section: Section): SectionTests => {
+// Тести йдуть за номерами з файлу: 1–50, 51–100, ... (останній — до кінця розділу).
+// withAllTest — додати в кінці тест з усіма питаннями розділу.
+const toSectionTests = (section: Section, withAllTest = false): SectionTests => {
   const lastNumber = Math.max(...section.questions.map((q) => q.n))
   const tests = Array.from(
     { length: Math.ceil(lastNumber / TEST_SIZE) },
@@ -25,13 +26,23 @@ const toSectionTests = (section: Section): SectionTests => {
       return {
         id: `${section.id}-${i + 1}`,
         sectionTitle: section.title,
-        number: i + 1,
+        title: `Тест ${i + 1}`,
         from,
         to,
         questions: section.questions.filter((q) => q.n >= from && q.n <= to),
       }
     },
   ).filter((test) => test.questions.length > 0)
+  if (withAllTest) {
+    tests.push({
+      id: `${section.id}-all`,
+      sectionTitle: section.title,
+      title: 'Всі питання',
+      from: 1,
+      to: lastNumber,
+      questions: section.questions,
+    })
+  }
   return { id: section.id, title: section.title, tests }
 }
 
@@ -50,7 +61,7 @@ export const subjects: Subject[] = [
     title: 'Біологія',
     heading: 'Тести з біології спеціально для Софійки',
     shuffleOptions: false,
-    sections: sections.map(toSectionTests),
+    sections: sections.map((section) => toSectionTests(section)),
   },
   {
     id: 'sprotyv',
@@ -58,7 +69,10 @@ export const subjects: Subject[] = [
     heading: 'Тести зі спротиву спеціально для Софійки',
     shuffleOptions: true,
     sections: [
-      toSectionTests({ id: 'sprotyv', title: 'Спротив', questions: sprotyvQuestions }),
+      toSectionTests(
+        { id: 'sprotyv', title: 'Спротив', questions: sprotyvQuestions },
+        true,
+      ),
     ],
   },
 ]

@@ -16,7 +16,12 @@ function Subjects({ results, onOpen }: Props) {
       <ul className="test-list">
         {subjects.map((subject) => {
           const tests = subject.sections.flatMap((s) => s.tests)
-          const questions = tests.reduce((sum, t) => sum + t.questions.length, 0)
+          // Тест «Всі питання» повторює інші, тож рахуємо кожне питання один раз
+          const questions = new Set(
+            subject.sections.flatMap((s) =>
+              s.tests.flatMap((t) => t.questions.map((q) => `${s.id}-${q.n}`)),
+            ),
+          ).size
           const passed = tests.filter((t) => results[t.id]).length
           return (
             <li key={subject.id}>

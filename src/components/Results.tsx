@@ -30,7 +30,7 @@ function Results({
     <main className="page">
       <header className="results-header">
         <h1>
-          {test.sectionTitle} · Тест {test.number}
+          {test.sectionTitle} · {test.title}
           {mistakes ? ' · помилки виправлено' : ' завершено'}
         </h1>
         <p className="score">
