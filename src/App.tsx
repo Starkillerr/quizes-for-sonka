@@ -4,6 +4,7 @@ import Quiz from './components/Quiz'
 import Results from './components/Results'
 import Subjects from './components/Subjects'
 import {
+  isCorrect,
   loadProgress,
   loadResults,
   mistakesTest,
@@ -14,6 +15,7 @@ import {
   subjectOfTest,
   subjectsById,
   testsById,
+  type Answer,
   type Progress,
   type Test,
 } from './tests'
@@ -24,8 +26,8 @@ type Run = { testId: string; mistakes: boolean; questions: Test['questions'] }
 type View =
   | { name: 'subjects' }
   | { name: 'home'; subjectId: string }
-  | ({ name: 'quiz'; answers: number[]; index: number } & Run)
-  | ({ name: 'results'; answers: number[] } & Run)
+  | ({ name: 'quiz'; answers: Answer[]; index: number } & Run)
+  | ({ name: 'results'; answers: Answer[] } & Run)
 
 function App() {
   const [view, setView] = useState<View>({ name: 'subjects' })
@@ -103,7 +105,7 @@ function App() {
           updateProgress(view.testId, null)
           // У режимі помилок решта питань уже правильні, тож рахуємо від усього тесту
           const wrong = runTest.questions
-            .filter((q, i) => answers[i] !== q.correct)
+            .filter((q, i) => !isCorrect(q, answers[i]))
             .map((q) => q.n)
           const total = fullTest.questions.length
           saveResult(fullTest.id, { correct: total - wrong.length, total, wrong })

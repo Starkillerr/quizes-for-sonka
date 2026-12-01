@@ -2,7 +2,14 @@
 // Цитологія: у файлі немає №57. Генетика: немає №122–143.
 // Паразитологія: немає №6, №62; питання з картинками (рисунок/фото/мікропрепарат) пропущено.
 // Повністю ідентичні повтори прибрано: Цитологія №195, Генетика №27, Паразитологія №252.
-export type Question = { n: number; question: string; options: string[]; correct: number }
+// latin — для питань з відповіддю текстом: перелік складових (порядок не важливий)
+export type Question = {
+  n: number
+  question: string
+  options: string[]
+  correct: number
+  latin?: string[]
+}
 export type Section = { id: string; title: string; questions: Question[] }
 
 export const sections: Section[] = [

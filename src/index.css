@@ -423,3 +423,84 @@ h2 {
   font-size: 14px;
   color: var(--muted);
 }
+
+/* Відповідь латиною */
+
+.latin-form {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
+.latin-form p {
+  margin: 0;
+}
+
+.latin-input {
+  width: 100%;
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  resize: vertical;
+}
+
+.latin-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.primary-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.latin-review p {
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
+}
+
+.latin-parts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.latin-parts li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+}
+
+.latin-parts .hit {
+  border-color: var(--good);
+  background: var(--good-bg);
+}
+
+.latin-parts .miss,
+.latin-parts .extra {
+  border-color: var(--bad);
+  background: var(--bad-bg);
+}
+
+.latin-mark {
+  font-weight: 700;
+  width: 14px;
+  flex-shrink: 0;
+}
+
+.latin-parts .hit .latin-mark {
+  color: var(--good);
+}
+
+.latin-parts .miss .latin-mark,
+.latin-parts .extra .latin-mark {
+  color: var(--bad);
+}

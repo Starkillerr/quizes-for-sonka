@@ -1,5 +1,6 @@
 import { sections, type Question, type Section } from './data/questions'
 import { sprotyvQuestions } from './data/questions-spr'
+import { anatomyTopics } from './data/questions-anatomy'
 
 export type Test = {
   id: string
@@ -75,7 +76,38 @@ export const subjects: Subject[] = [
       ),
     ],
   },
+  {
+    id: 'anatomy',
+    title: 'Анатомія',
+    heading: 'Тести з анатомії спеціально для Софійки',
+    shuffleOptions: false,
+    sections: [anatomySection()],
+  },
 ]
+
+// Кожна ямка — окремий тест, плюс тест з усіма питаннями
+function anatomySection(): SectionTests {
+  const range = (questions: Question[]) => ({
+    from: Math.min(...questions.map((q) => q.n)),
+    to: Math.max(...questions.map((q) => q.n)),
+  })
+  const tests: Test[] = anatomyTopics.map((topic) => ({
+    id: topic.id,
+    sectionTitle: 'Анатомія',
+    title: topic.title,
+    ...range(topic.questions),
+    questions: topic.questions,
+  }))
+  const all = anatomyTopics.flatMap((t) => t.questions)
+  tests.push({
+    id: 'anatomy-all',
+    sectionTitle: 'Анатомія',
+    title: 'Всі питання',
+    ...range(all),
+    questions: all,
+  })
+  return { id: 'anatomy', title: 'Анатомія', tests }
+}
 
 export const subjectsById: Record<string, Subject> = Object.fromEntries(
   subjects.map((s) => [s.id, s]),
@@ -100,9 +132,41 @@ export const subjectOfTest: Record<string, Subject> = Object.fromEntries(
 export type Progress = {
   mistakes: boolean
   questions: Question[]
-  answers: number[]
+  answers: Answer[]
   index: number
 }
+
+// Номер обраного варіанту або введений текст (для питань з latin)
+export type Answer = number | string
+
+// Нормалізуємо одну складову: регістр, зайві пробіли й крапки не важливі
+export const normalizeLatin = (part: string) =>
+  part.toLowerCase().replace(/\s+/g, ' ').replace(/^[\s.]+|[\s.]+$/g, '')
+
+export const splitLatin = (text: string) =>
+  text.split(/[,;\n]/).map(normalizeLatin).filter(Boolean)
+
+export const isLatinPartCorrect = (question: Question, part: string) =>
+  (question.latin ?? []).some((l) => normalizeLatin(l) === normalizeLatin(part))
+
+// Правильно лише якщо введено всі складові і нічого зайвого; порядок — будь-який
+export function isCorrect(question: Question, answer: Answer | undefined): boolean {
+  if (answer === undefined) return false
+  if (!question.latin) return answer === question.correct
+  if (typeof answer !== 'string') return false
+  const given = new Set(splitLatin(answer))
+  const expected = new Set(question.latin.map(normalizeLatin))
+  return given.size === expected.size && [...expected].every((p) => given.has(p))
+}
+
+export function formatAnswer(question: Question, answer: Answer | undefined): string {
+  if (answer === undefined) return '—'
+  if (typeof answer === 'string') return answer.trim() || '—'
+  return question.options[answer] ?? '—'
+}
+
+export const correctAnswerText = (question: Question) =>
+  question.latin ? question.latin.join(', ') : question.options[question.correct]
 
 const PROGRESS_KEY = 'bio-quiz-progress'
 

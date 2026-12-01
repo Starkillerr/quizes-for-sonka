@@ -1,9 +1,16 @@
-import type { Test, TestResult } from '../tests'
+import {
+  correctAnswerText,
+  formatAnswer,
+  isCorrect,
+  type Answer,
+  type Test,
+  type TestResult,
+} from '../tests'
 
 type Props = {
   test: Test
   mistakes: boolean
-  answers: number[]
+  answers: Answer[]
   overall?: TestResult
   canRetryMistakes: boolean
   onHome: () => void
@@ -22,7 +29,7 @@ function Results({
   onRetryMistakes,
 }: Props) {
   const total = test.questions.length
-  const correct = test.questions.filter((q, i) => answers[i] === q.correct).length
+  const correct = test.questions.filter((q, i) => isCorrect(q, answers[i])).length
   const percent = Math.round((correct / total) * 100)
   const mistakesLeft = overall?.wrong?.length ?? 0
 
@@ -62,26 +69,26 @@ function Results({
 
       <ol className="review-list">
         {test.questions.map((q, i) => {
-          const isCorrect = answers[i] === q.correct
+          const ok = isCorrect(q, answers[i])
           return (
-            <li key={q.n} className={`review-item ${isCorrect ? 'correct' : 'wrong'}`}>
+            <li key={q.n} className={`review-item ${ok ? 'correct' : 'wrong'}`}>
               <div className="review-head">
                 <span className="question-number">№ {q.n}</span>
-                <span className={`badge ${isCorrect ? 'correct' : 'wrong'}`}>
-                  {isCorrect ? '✓ правильно' : '✗ неправильно'}
+                <span className={`badge ${ok ? 'correct' : 'wrong'}`}>
+                  {ok ? '✓ правильно' : '✗ неправильно'}
                 </span>
               </div>
               <p className="review-question">{q.question}</p>
               <p className="review-answer">
                 <span className="muted">Ваша відповідь: </span>
-                <span className={isCorrect ? 'text-correct' : 'text-wrong'}>
-                  {q.options[answers[i]]}
+                <span className={ok ? 'text-correct' : 'text-wrong'}>
+                  {formatAnswer(q, answers[i])}
                 </span>
               </p>
-              {!isCorrect && (
+              {!ok && (
                 <p className="review-answer">
                   <span className="muted">Правильна відповідь: </span>
-                  <span className="text-correct">{q.options[q.correct]}</span>
+                  <span className="text-correct">{correctAnswerText(q)}</span>
                 </p>
               )}
             </li>
